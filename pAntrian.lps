@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectSession>
+    <PathDelim Value="\"/>
+    <Version Value="12"/>
+    <BuildModes Active="Default"/>
+    <Units>
+      <Unit>
+        <Filename Value="pAntrian.lpr"/>
+        <IsPartOfProject Value="True"/>
+        <EditorIndex Value="-1"/>
+        <WindowIndex Value="-1"/>
+        <TopLine Value="-1"/>
+        <CursorPos X="-1" Y="-1"/>
+        <UsageCount Value="20"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uantrian.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="Form1"/>
+        <ResourceBaseClass Value="Form"/>
+        <UnitName Value="uAntrian"/>
+        <IsVisibleTab Value="True"/>
+        <TopLine Value="241"/>
+        <CursorPos Y="258"/>
+        <UsageCount Value="20"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
+      </Unit>
+    </Units>
+    <JumpHistory HistoryIndex="29">
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="42" Column="23" TopLine="34"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="100" Column="18" TopLine="58"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="197" Column="5" TopLine="189"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="70" Column="14" TopLine="61"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="73" Column="23" TopLine="61"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="70" Column="5" TopLine="56"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="160" Column="12" TopLine="151"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="164" Column="10" TopLine="154"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="167" Column="17" TopLine="158"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="62" Column="5" TopLine="76"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="174" Column="17" TopLine="165"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="186" Column="7" TopLine="178"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="187" Column="33" TopLine="55"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="186" Column="34" TopLine="182"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="192" Column="17" TopLine="184"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="195" Column="5" TopLine="186"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="13" Column="3"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="43" Column="22" TopLine="32"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="44" Column="28" TopLine="33"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="153" Column="31" TopLine="152"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="156" Column="16" TopLine="153"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="47" Column="32" TopLine="36"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="170" Column="34" TopLine="170"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="159" Column="20" TopLine="157"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="50" Column="34" TopLine="25"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="198" Column="9" TopLine="181"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="189" Column="38" TopLine="179"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="167" Column="23" TopLine="165"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="231" Column="31" TopLine="181"/>
+      </Position>
+      <Position>
+        <Filename Value="uantrian.pas"/>
+        <Caret Line="12" Column="36"/>
+      </Position>
+    </JumpHistory>
+    <RunParams>
+      <FormatVersion Value="2"/>
+      <Modes ActiveMode=""/>
+    </RunParams>
+  </ProjectSession>
+</CONFIG>
