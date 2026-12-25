@@ -8,6 +8,9 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
   MMSystem, StrUtils;
 
+const
+  MAKS_ANTRIAN = 9999;
+
 type
 
 
@@ -38,8 +41,11 @@ type
     Label7: TLabel;
     Label8: TLabel;
     Label9: TLabel;
+    Timer1: TTimer;
     procedure Edit1KeyPress(Sender: TObject; var Key: char);
     procedure FormActivate(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormCreate(Sender: TObject);
     procedure Image10Click(Sender: TObject);
     procedure Image8Click(Sender: TObject);
     procedure Image9Click(Sender: TObject);
@@ -53,8 +59,13 @@ type
     procedure Image6Click(Sender: TObject);
     procedure Image7Click(Sender: TObject);
     procedure Label6Click(Sender: TObject);
+    procedure PerbaruiTanggal;
+    procedure Timer1Timer(Sender: TObject);
 private
-
+    FTanggalTerakhir: TDate;
+    FSedang: Boolean;
+    procedure Panggil(Nomor: Integer);
+    procedure SelesaiPanggil(Sender: TObject);
  public
 
   end;
@@ -67,94 +78,97 @@ implementation
 
 {$R *.lfm}
 
-function Terbilang(x:Integer): string;
+procedure Terbilang(x: Integer; Kata: TStrings);
+const
+  SATUAN: array[1..11] of string = ('satu','dua','tiga','empat','lima','enam',
+    'tujuh','delapan','sembilan','sepuluh','sebelas');
 
-  function Bilang(x:Integer): string;
+  procedure Gabung(Pembagi: Integer; const Nama: string);
   begin
-    //
-    case x of
-      //0 : Result := 'nol';
-      1 : Result := 'satu';
-      2 : Result := 'dua';
-      3 : Result := 'tiga';
-      4 : Result := 'empat';
-      5 : Result := 'lima';
-      6 : Result := 'enam';
-      7 : Result := 'tujuh';
-      8 : Result := 'delapan';
-      9 : Result := 'sembilan';
-      10 : Result := 'sepuluh';
-      11 : Result := 'sebelas';
-    end;
+    Terbilang(x div Pembagi, Kata);
+    Kata.Add(Nama);
+    Terbilang(x mod Pembagi, Kata);
   end;
 
 begin
-  //
-  if x < 12 then
-    //Result := ' ' + Bilang(x);
+  if x <= 0 then Exit;
+  if x < 12 then Kata.Add(SATUAN[x])
+  else if x < 20 then begin Terbilang(x - 10, Kata); Kata.Add('belas'); end
+  else if x < 100 then Gabung(10, 'puluh')
+  else if x < 200 then begin Kata.Add('seratus'); Terbilang(x - 100, Kata); end
+  else if x < 1000 then Gabung(100, 'ratus')
+  else if x < 2000 then begin Kata.Add('seribu'); Terbilang(x - 1000, Kata); end
+  else if x < 1000000 then Gabung(1000, 'ribu')
+  else if x < 1000000000 then Gabung(1000000, 'juta')
+  else Gabung(1000000000, 'milyar');
+end;
+
+type
+  TPanggilThread = class(TThread)
+  public
+    Kata: TStringList;
+    destructor Destroy; override;
+  protected
+    procedure Execute; override;
+  end;
+
+destructor TPanggilThread.Destroy;
+begin
+  inherited Destroy;
+  Kata.Free;
+end;
+
+procedure TPanggilThread.Execute;
+var
+  i: Integer;
+  Folder: string;
+begin
+  Folder := ExtractFilePath(ParamStr(0)) + 'audioWomanWav\';
+  for i := 0 to Kata.Count - 1 do
+    if not PlaySound(PChar(Folder + Kata[i] + '.wav'), 0,
+      SND_FILENAME or SND_SYNC or SND_NODEFAULT) then
+      raise Exception.Create('Gagal memutar: ' + Kata[i] + '.wav');
+end;
+
+procedure TForm1.Panggil(Nomor: Integer);
+var
+  T: TPanggilThread;
+begin
+  if FSedang then Exit;
+  FSedang := True;
+  T := nil;
+  try
+    T := TPanggilThread.Create(True);
+    T.Kata := TStringList.Create;
+    T.Kata.Add('antrian');
+    Terbilang(Nomor, T.Kata);
+    T.OnTerminate := @SelesaiPanggil;
+    T.FreeOnTerminate := True;   // pasang tepat sebelum Start
+    T.Start;
+  except
+    on E: Exception do
     begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Bilang(x)+'.wav'), 0, SND_FILENAME);
-    end
-  else if x < 20 then
-    //Result := Terbilang(x-10) + ' Belas'
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x-10)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\belas.wav'), 0, SND_FILENAME);
-    end
-  else if x < 100 then
-    //Result := Terbilang(x div 10) + ' Puluh' + Terbilang(x mod 10)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x div 10)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\puluh.wav'), 0, SND_FILENAME);
-        PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x mod 10)+'.wav'), 0, snd_Async);
-    end
-  else if x < 200 then
-    //Result := ' Seratus' + Terbilang(x-100)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\seratus.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x-100)+'.wav'), 0, SND_FILENAME);
-    end
-  else if x < 1000 then
-    //Result := Terbilang(x div 100) + ' Ratus' + Terbilang(x mod 100)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x div 100)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\ratus.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x mod 100)+'.wav'), 0, snd_Async);
-    end
-  else if x < 2000 then
-    //Result := ' Seribu' + Terbilang(x - 1000)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\seribu.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x - 1000)+'.wav'), 0, SND_FILENAME);
-    end
-  else if x < 1000000 then
-    //Result := Terbilang(x div 1000) + ' Ribu' + Terbilang(x mod 1000)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x div 1000)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\ribu.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x mod 1000)+'.wav'), 0, snd_Async);
-    end
-  else if x < 1000000000 then
-    //Result := Terbilang(x div 1000000) + ' Juta' + Terbilang(x mod 1000000)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x div 1000000)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\juta.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x mod 1000000)+'.wav'), 0, snd_Async);
-    end
-  else
-    //Result := Terbilang(x div 1000000000) + ' Milyar' + Terbilang(x mod 1000000000)
-    begin
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x div 1000000000)+'.wav'), 0, snd_Async);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\milyar.wav'), 0, SND_FILENAME);
-      PlaySound(PChar('D:\Antrian\audioWomanWav\'+Terbilang(x mod 1000000000)+'.wav'), 0, snd_Async);
-    end
+      FreeAndNil(T);
+      FSedang := False;
+      MessageDlg('Gagal memulai pemanggilan audio: ' + E.Message,
+        mtError, [mbOK], 0);
+    end;
+  end;
+end;
+
+procedure TForm1.SelesaiPanggil(Sender: TObject);
+begin
+  FSedang := False;
+  if TThread(Sender).FatalException <> nil then
+    MessageDlg(Exception(TThread(Sender).FatalException).Message,
+      mtError, [mbOK], 0);
 end;
 
 { TForm1 }
 
 procedure TForm1.keluar;
 begin
-   Application.Terminate;
+   Close;
 end;
 
 procedure TForm1.Label3Click(Sender: TObject);
@@ -173,41 +187,69 @@ begin
 end;
 
 procedure TForm1.panggilUlang;
+var
+  n: Integer;
 begin
-  PlaySound(PChar('D:\Antrian\audioWomanWav\antrian.wav'), 0, SND_FILENAME);
-  Terbilang(StrToInt(Label8.Caption));
-  PlaySound(nil,0,0);
-  Label6.Refresh;
-  Image7.Refresh;
+  n := StrToIntDef(Label8.Caption, 0);
+  if n > 0 then Panggil(n);
 end;
 
 procedure TForm1.setAntrianManual;
+var
+  n: Integer;
 begin
-  Label8.Caption := Edit1.Text;
-  Label10.Caption := IntToStr(StrToInt(Edit1.Text) + 1);
-  Label8.Refresh;
-  Label10.Refresh;
+  if FSedang then Exit;
+  if not TryStrToInt(Edit1.Text, n) or (n < 1) or (n > MAKS_ANTRIAN) then
+  begin
+    MessageDlg(Format('Isi nomor antara 1 sampai %d.', [MAKS_ANTRIAN]),mtError, [mbOK], 0);
+    Exit;
+  end;
+  Label8.Caption := IntToStr(n);
+  if n < MAKS_ANTRIAN then
+  Label10.Caption := IntToStr(n + 1)
+  else
+  Label10.Caption := '-';
   Edit1.Clear;
-  Label3.Refresh;
-  Image10.Refresh;
 end;
 
 procedure TForm1.panggilSelanjutnya;
+var
+  n: Integer;
 begin
-  Label8.Caption := IntToStr(StrToInt(Label8.Caption) + 1);
-  Label10.Caption := IntToStr(StrToInt(Label10.Caption) + 1);
-  Label8.Refresh;
-  Label10.Refresh;
-  PlaySound(PChar('D:\Antrian\audioWomanWav\antrian.wav'), 0, SND_FILENAME);
-  Terbilang(StrToInt(Label8.Caption));
-  PlaySound(nil,0,0);
-  Label4.Refresh;
-  Image9.Refresh;
+  if FSedang then Exit;
+
+  n := StrToIntDef(Label8.Caption, 0) + 1;
+
+  if n > MAKS_ANTRIAN then
+  begin
+    MessageDlg('Nomor antrian sudah mencapai batas maksimum.',
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+
+  Label8.Caption := IntToStr(n);
+
+  if n < MAKS_ANTRIAN then
+    Label10.Caption := IntToStr(n + 1)
+  else
+    Label10.Caption := '-';
+
+  Panggil(n);
 end;
 
-procedure TForm1.FormActivate(Sender: TObject);
+procedure TForm1.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
-  Label12.Caption:= FormatDateTime('dd-mm-yyyy', Now);
+  CanClose := not FSedang;  // tidak bisa ditutup selama memanggil
+  if not CanClose then
+    MessageDlg('Tunggu hingga pemanggilan audio selesai.',
+      mtInformation, [mbOK], 0);
+end;
+
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  Timer1.Interval := 1000;
+  Timer1.Enabled := True;
+  PerbaruiTanggal;
 end;
 
 procedure TForm1.Image10Click(Sender: TObject);
@@ -230,9 +272,9 @@ begin
   if Key = #13 then
   begin
     Key := #0;
-    //Button1;
+    setAntrianManual;
   end
-  else if not (Key in ['0'..'9', #8]) then
+  else if not (Key in ['0'..'9', #1, #3, #8, #22, #24]) then
   begin
     Key := #0;
     MessageDlg('Nilai yang diinput harus angka !!!', mtError, [mbOK], 0);
@@ -252,6 +294,20 @@ end;
 procedure TForm1.Label6Click(Sender: TObject);
 begin
   keluar;
+end;
+
+procedure TForm1.PerbaruiTanggal;
+begin
+  // Sesuaikan format tanggal dengan kebutuhan aplikasi Anda
+  Label12.Caption := FormatDateTime('dd-mm-yyyy', Date);
+  FTanggalTerakhir := Date;
+end;
+
+procedure TForm1.Timer1Timer(Sender: TObject);
+begin
+  // Hanya perbarui Label12 jika tanggal sistem sudah berganti (melewati 00:00)
+  if Date <> FTanggalTerakhir then
+    PerbaruiTanggal;
 end;
 
 end.
